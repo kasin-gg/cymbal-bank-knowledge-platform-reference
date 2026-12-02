@@ -1,0 +1,30 @@
+name: Validate OKF v0.3 Knowledge Bundle
+
+on:
+  pull_request:
+    paths:
+      - "okf_bundle/**"
+      - "ci/validate_okf.py"
+  push:
+    branches:
+      - main
+
+jobs:
+  validate-okf:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with full Git history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run OKF v0.3 Validator (Schema + Trust Decay + Fail-Closed Expiry)
+        run: python3 ci/validate_okf.py --bundle okf_bundle --check-git
